@@ -1473,6 +1473,14 @@ export const ArrowheadCrowfootOneOrManyIcon = React.memo(
     ),
 );
 
+// Double-headed arrow icon (arrowheads on both ends)
+export const DoubleArrowheadIcon = createIcon(
+  <g stroke="currentColor" fill="none" strokeLinejoin="round" strokeWidth={2}>
+    <path d="M6,10 L13,5 M6,10 L13,15 M6,10 H34 M34,10 L27,5 M34,10 L27,15" />
+  </g>,
+  { width: 40, height: 20 },
+);
+
 export const FontSizeSmallIcon = createIcon(
   <>
     <g clipPath="url(#a)">

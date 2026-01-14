@@ -127,6 +127,7 @@ import {
   ArrowheadCrowfootIcon,
   ArrowheadCrowfootOneIcon,
   ArrowheadCrowfootOneOrManyIcon,
+  DoubleArrowheadIcon,
 } from "../components/icons";
 
 import { Fonts } from "../fonts";
@@ -1668,6 +1669,31 @@ export const actionChangeArrowhead = register<{
   PanelComponent: ({ elements, appState, updateData, app }) => {
     const isRTL = getLanguage().rtl;
 
+    const startArrowheadValue = getFormValue<Arrowhead | null>(
+      elements,
+      app,
+      (element) =>
+        isLinearElement(element) && canHaveArrowheads(element.type)
+          ? element.startArrowhead
+          : appState.currentItemStartArrowhead,
+      true,
+      appState.currentItemStartArrowhead,
+    );
+
+    const endArrowheadValue = getFormValue<Arrowhead | null>(
+      elements,
+      app,
+      (element) =>
+        isLinearElement(element) && canHaveArrowheads(element.type)
+          ? element.endArrowhead
+          : appState.currentItemEndArrowhead,
+      true,
+      appState.currentItemEndArrowhead,
+    );
+
+    const isDoubleHeaded =
+      startArrowheadValue === endArrowheadValue && startArrowheadValue !== null;
+
     return (
       <fieldset>
         <legend>{t("labels.arrowheads")}</legend>
@@ -1675,34 +1701,40 @@ export const actionChangeArrowhead = register<{
           <IconPicker
             label="arrowhead_start"
             options={getArrowheadOptions(!isRTL)}
-            value={getFormValue<Arrowhead | null>(
-              elements,
-              app,
-              (element) =>
-                isLinearElement(element) && canHaveArrowheads(element.type)
-                  ? element.startArrowhead
-                  : appState.currentItemStartArrowhead,
-              true,
-              appState.currentItemStartArrowhead,
-            )}
+            value={startArrowheadValue}
             onChange={(value) => updateData({ position: "start", type: value })}
             numberOfOptionsToAlwaysShow={4}
           />
+          <button
+            type="button"
+            className={`double-arrowhead-toggle${isDoubleHeaded ? " active" : ""}`}
+            title={t("labels.arrowhead_both")}
+            aria-pressed={isDoubleHeaded}
+            onClick={() => {
+              if (isDoubleHeaded) {
+                updateData({ position: "start", type: null });
+              } else {
+                updateData({
+                  position: "start",
+                  type: endArrowheadValue || "arrow",
+                });
+              }
+            }}
+          >
+            {DoubleArrowheadIcon}
+          </button>
           <IconPicker
             label="arrowhead_end"
             group="arrowheads"
             options={getArrowheadOptions(!!isRTL)}
-            value={getFormValue<Arrowhead | null>(
-              elements,
-              app,
-              (element) =>
-                isLinearElement(element) && canHaveArrowheads(element.type)
-                  ? element.endArrowhead
-                  : appState.currentItemEndArrowhead,
-              true,
-              appState.currentItemEndArrowhead,
-            )}
-            onChange={(value) => updateData({ position: "end", type: value })}
+            value={endArrowheadValue}
+            onChange={(value) => {
+              updateData({ position: "end", type: value });
+              // Live sync: if double-headed, also update start to match
+              if (isDoubleHeaded) {
+                updateData({ position: "start", type: value });
+              }
+            }}
             numberOfOptionsToAlwaysShow={4}
           />
         </div>
